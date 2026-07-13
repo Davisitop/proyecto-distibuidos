@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usuarios</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    if (window.location.hostname === 'localhost' && window.location.port === '') {
+      window.location.replace(`http://localhost:8080${window.location.pathname}${window.location.search}${window.location.hash}`);
+    }
+  </script>
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="portal-header">
+      <p class="eyebrow">Microservicio de usuarios</p>
+      <h1>Gestión de usuarios</h1>
+      <p class="lead">Agrega, edita, elimina y lista usuarios desde el gateway.</p>
+    </header>
+
+    <main class="services-grid">
+      <section class="service-card">
+        <h2>Agregar / editar usuario</h2>
+        <form id="user-form" class="stack">
+          <input id="user-id" type="hidden">
+          <label class="sr-only" for="user-name">Nombre</label>
+          <input id="user-name" type="text" placeholder="Nombre completo" required>
+          <label class="sr-only" for="user-email">Correo</label>
+          <input id="user-email" type="email" placeholder="Correo electrónico" required>
+          <div class="stack">
+            <button class="service-link" type="submit">Guardar usuario</button>
+            <button class="service-link" id="cancel-edit" type="button" style="display:none; background:#64748b;">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="service-card">
+        <h2>Usuarios registrados</h2>
+        <div id="user-list" class="stack"></div>
+        <a class="service-link" href="/" style="margin-top:16px;">Volver al portal</a>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const userForm = document.getElementById('user-form');
+    const userIdInput = document.getElementById('user-id');
+    const userNameInput = document.getElementById('user-name');
+    const userEmailInput = document.getElementById('user-email');
+    const cancelButton = document.getElementById('cancel-edit');
+    const userList = document.getElementById('user-list');
+
+    function createUserRow(user) {
+      const row = document.createElement('div');
+      row.className = 'service-card';
+
+      const title = document.createElement('strong');
+      title.textContent = `#${user.id} ${user.name} — ${user.email}`;
+
+      const actions = document.createElement('div');
+      actions.className = 'stack';
+      actions.style.marginTop = '10px';
+
+      const editButton = document.createElement('button');
+      editButton.className = 'service-link';
+      editButton.type = 'button';
+      editButton.textContent = 'Editar';
+      editButton.addEventListener('click', () => editUser(user));
+
+      const deleteButton = document.createElement('button');
+      deleteButton.className = 'service-link';
+      deleteButton.type = 'button';
+      deleteButton.textContent = 'Eliminar';
+      deleteButton.style.background = '#dc2626';
+      deleteButton.addEventListener('click', () => deleteUser(user.id));
+
+      actions.append(editButton, deleteButton);
+      row.append(title, document.createElement('br'), actions);
+      return row;
+    }
+
+    async function loadUsers() {
+      const res = await fetch('/api/users');
+      const users = await res.json();
+      userList.innerHTML = '';
+      users.forEach(user => {
+        userList.appendChild(createUserRow(user));
+      });
+    }
+
+    window.editUser = (user) => {
+      userIdInput.value = user.id;
+      userNameInput.value = user.name;
+      userEmailInput.value = user.email;
+      cancelButton.style.display = 'inline-flex';
+    };
+
+    window.deleteUser = async (id) => {
+      await fetch('/api/users', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      loadUsers();
+    };
+
+    userForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = { name: userNameInput.value, email: userEmailInput.value };
+      if (userIdInput.value) payload.id = userIdInput.value;
+      const method = userIdInput.value ? 'PUT' : 'POST';
+      await fetch('/api/users', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      userForm.reset();
+      userIdInput.value = '';
+      cancelButton.style.display = 'none';
+      loadUsers();
+    });
+
+    cancelButton.addEventListener('click', () => {
+      userForm.reset();
+      userIdInput.value = '';
+      cancelButton.style.display = 'none';
+    });
+
+    loadUsers();
+  </script>
+</body>
+</html>

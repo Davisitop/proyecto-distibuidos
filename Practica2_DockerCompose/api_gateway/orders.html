@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedidos</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    if (window.location.hostname === 'localhost' && window.location.port === '') {
+      window.location.replace(`http://localhost:8080${window.location.pathname}${window.location.search}${window.location.hash}`);
+    }
+  </script>
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="portal-header">
+      <p class="eyebrow">Microservicio de pedidos</p>
+      <h1>Seguimiento de pedidos</h1>
+      <p class="lead">Agrega, edita, elimina y lista pedidos desde el gateway.</p>
+    </header>
+
+    <main class="services-grid">
+      <section class="service-card">
+        <h2>Agregar / editar pedido</h2>
+        <form id="order-form" class="stack">
+          <input id="order-id" type="hidden">
+          <label class="sr-only" for="order-user-id">ID de usuario</label>
+          <input id="order-user-id" type="number" placeholder="ID de usuario" required>
+          <label class="sr-only" for="order-book-id">ID de libro</label>
+          <input id="order-book-id" type="number" placeholder="ID de libro" required>
+          <div class="stack">
+            <button class="service-link" type="submit">Guardar pedido</button>
+            <button class="service-link" id="cancel-edit" type="button" style="display:none; background:#64748b;">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="service-card">
+        <h2>Pedidos recientes</h2>
+        <div id="order-list" class="stack"></div>
+        <a class="service-link" href="/" style="margin-top:16px;">Volver al portal</a>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const orderForm = document.getElementById('order-form');
+    const orderIdInput = document.getElementById('order-id');
+    const orderUserInput = document.getElementById('order-user-id');
+    const orderBookInput = document.getElementById('order-book-id');
+    const cancelButton = document.getElementById('cancel-edit');
+    const orderList = document.getElementById('order-list');
+
+    function createOrderRow(order) {
+      const row = document.createElement('div');
+      row.className = 'service-card';
+
+      const title = document.createElement('strong');
+      title.textContent = `#${order.id}`;
+
+      const userLine = document.createElement('div');
+      userLine.textContent = `Usuario: ${order.usuario?.name || order.user_id}`;
+
+      const bookLine = document.createElement('div');
+      bookLine.textContent = `Libro: ${order.libro?.title || order.book_id}`;
+
+      const actions = document.createElement('div');
+      actions.className = 'stack';
+      actions.style.marginTop = '10px';
+
+      const editButton = document.createElement('button');
+      editButton.className = 'service-link';
+      editButton.type = 'button';
+      editButton.textContent = 'Editar';
+      editButton.addEventListener('click', () => editOrder(order));
+
+      const deleteButton = document.createElement('button');
+      deleteButton.className = 'service-link';
+      deleteButton.type = 'button';
+      deleteButton.textContent = 'Eliminar';
+      deleteButton.style.background = '#dc2626';
+      deleteButton.addEventListener('click', () => deleteOrder(order.id));
+
+      actions.append(editButton, deleteButton);
+      row.append(title, document.createElement('br'), userLine, document.createElement('br'), bookLine, document.createElement('br'), actions);
+      return row;
+    }
+
+    async function loadOrders() {
+      const res = await fetch('/api/orders');
+      const orders = await res.json();
+      orderList.innerHTML = '';
+      orders.forEach(order => {
+        orderList.appendChild(createOrderRow(order));
+      });
+    }
+
+    window.editOrder = (order) => {
+      orderIdInput.value = order.id;
+      orderUserInput.value = order.user_id;
+      orderBookInput.value = order.book_id;
+      cancelButton.style.display = 'inline-flex';
+    };
+
+    window.deleteOrder = async (id) => {
+      await fetch('/api/orders', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      loadOrders();
+    };
+
+    orderForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = {
+        user_id: Number(orderUserInput.value),
+        book_id: Number(orderBookInput.value)
+      };
+      if (orderIdInput.value) payload.id = orderIdInput.value;
+      const method = orderIdInput.value ? 'PUT' : 'POST';
+      await fetch('/api/orders', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      orderForm.reset();
+      orderIdInput.value = '';
+      cancelButton.style.display = 'none';
+      loadOrders();
+    });
+
+    cancelButton.addEventListener('click', () => {
+      orderForm.reset();
+      orderIdInput.value = '';
+      cancelButton.style.display = 'none';
+    });
+
+    loadOrders();
+  </script>
+</body>
+</html>

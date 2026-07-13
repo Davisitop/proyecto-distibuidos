@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Microservicios</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    if (window.location.hostname === 'localhost' && window.location.port === '') {
+      window.location.replace(`http://localhost:8080${window.location.pathname}${window.location.search}${window.location.hash}`);
+    }
+  </script>
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="portal-header">
+      <p class="eyebrow">Sistema de microservicios</p>
+      <h1>Portal principal</h1>
+      <p class="lead">Accede rápidamente a los servicios de libros, usuarios y órdenes desde una sola página.</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="services-heading" class="services-grid">
+        <h2 id="services-heading" class="section-title">Servicios disponibles</h2>
+
+        <article class="service-card" aria-labelledby="books-label">
+          <h3 id="books-label">Libros</h3>
+          <p>Gestiona el catálogo y abre la interfaz de biblioteca.</p>
+          <a class="service-link" href="http://localhost:8080/books">Abrir servicio de libros</a>
+        </article>
+
+        <article class="service-card" aria-labelledby="users-label">
+          <h3 id="users-label">Usuarios</h3>
+          <p>Explora la vista visual del módulo de usuarios con el mismo diseño del portal.</p>
+          <a class="service-link" href="http://localhost:8080/users">Abrir vista de usuarios</a>
+        </article>
+
+        <article class="service-card" aria-labelledby="orders-label">
+          <h3 id="orders-label">Órdenes</h3>
+          <p>Consulta y administra las órdenes desde una interfaz alineada con el portal.</p>
+          <a class="service-link" href="http://localhost:8080/orders">Abrir vista de órdenes</a>
+        </article>
+      </section>
+    </main>
+
+    <footer class="portal-footer">
+      <p>Haz clic en cualquier servicio para continuar. Esta página está diseñada pensando en accesibilidad y facilidad de uso.</p>
+    </footer>
+  </div>
+</body>
+</html>

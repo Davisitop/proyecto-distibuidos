@@ -1,0 +1,109 @@
+x-books-service-common: &books_service_base
+  build: ./books_service
+  volumes:
+    - ./books_service:/app
+  env_file: [ .env ]
+  depends_on: [ db ]
+  networks: [ mi_red_local ]
+
+x-users-service-common: &users_service_base
+  build: ./users_service
+  volumes:
+    - ./users_service:/app
+  env_file: [ .env ]
+  depends_on: [ db_users ]
+  networks: [ mi_red_local ]
+
+x-orders-service-common: &orders_service_base
+  build: ./orders_service
+  volumes:
+    - ./orders_service:/app
+  env_file: [ .env ]
+  depends_on: [ books_service, users_service, db_orders ]
+  networks: [ mi_red_local ]
+
+services:
+  # =========================================================
+  # MICROSERVICIO DE LIBROS (books_service)
+  # =========================================================
+  db:
+    image: postgres:15
+    container_name: postgres_db_container
+    env_file: [ .env ]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports: ["5432:5432"]
+    networks: [ mi_red_local ]
+
+  books_service:
+    <<: *books_service_base
+    deploy:
+      replicas: 5
+
+  # =========================================================
+  # MICROSERVICIO DE USUARIOS (users_service)
+  # =========================================================
+  db_users:
+    image: postgres:15
+    container_name: postgres_users_container
+    env_file: [ .env ]
+    environment:
+      POSTGRES_DB: ${USERS_DB}
+      POSTGRES_USER: ${USERS_USER}
+      POSTGRES_PASSWORD: ${USERS_PASSWORD}
+    volumes:
+      - postgres_users_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports: ["5433:5432"]
+    networks: [ mi_red_local ]
+
+  users_service:
+    <<: *users_service_base
+    deploy:
+      replicas: 5
+
+  # =========================================================
+  # MICROSERVICIO DE ÓRDENES (orders_service)
+  # =========================================================
+  db_orders:
+    image: postgres:15
+    container_name: postgres_orders_container
+    env_file: [ .env ]
+    environment:
+      POSTGRES_DB: ${ORDERS_DB}
+      POSTGRES_USER: ${ORDERS_USER}
+      POSTGRES_PASSWORD: ${ORDERS_PASSWORD}
+    volumes:
+      - postgres_orders_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports: ["5434:5432"]
+    networks: [ mi_red_local ]
+
+  orders_service:
+    <<: *orders_service_base
+    deploy:
+      replicas: 5
+
+  # =========================================================
+  # API GATEWAY (nginx)
+  # =========================================================
+  api_gateway:
+    build: ./api_gateway
+    container_name: api_gateway_container
+    ports: ["8080:80"]
+    depends_on: [ books_service, users_service, orders_service ]
+    networks: [ mi_red_local ]
+
+# DEFINICIÓN DE RECURSOS COMPARTIDOS
+networks:
+  mi_red_local:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  postgres_users_data:
+    driver: local
+  postgres_orders_data:
+    driver: local

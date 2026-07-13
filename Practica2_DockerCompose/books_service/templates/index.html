@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca de Libros</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="page-header">
+      <p class="eyebrow">Biblioteca accesible</p>
+      <h1>Catálogo de libros</h1>
+      <p class="summary">Explora, agrega, edita y elimina libros desde una interfaz clara y usable.</p>
+    </header>
+
+    <main>
+      <section aria-labelledby="search-heading" class="panel">
+        <div class="panel-header">
+          <h2 id="search-heading">Buscar libros</h2>
+          <p class="panel-description">Filtra el catálogo por título o autor en tiempo real.</p>
+        </div>
+        <label class="form-label" for="search-input">Buscar por título o autor</label>
+        <input id="search-input" type="search" placeholder="Ej. Cien años de soledad" aria-describedby="search-help">
+        <p id="search-help" class="help-text">La búsqueda se aplica inmediatamente mientras escribes.</p>
+      </section>
+
+      <section aria-labelledby="add-heading" class="panel">
+        <div class="panel-header">
+          <h2 id="add-heading">Agregar un nuevo libro</h2>
+          <p class="panel-description">Introduce los datos del libro y pulsa "Añadir libro".</p>
+        </div>
+        <form id="add-book-form" class="stack" novalidate>
+          <div class="form-row">
+            <label for="title-input">Título</label>
+            <input id="title-input" name="title" type="text" placeholder="Título del libro" required>
+          </div>
+          <div class="form-row">
+            <label for="author-input">Autor</label>
+            <input id="author-input" name="author" type="text" placeholder="Nombre del autor" required>
+          </div>
+          <button type="submit" class="primary-button">Añadir libro</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="list-heading" class="panel">
+        <div class="panel-header">
+          <h2 id="list-heading">Libros disponibles</h2>
+          <p class="panel-description">Interactúa con la lista para editar o eliminar cada libro.</p>
+        </div>
+        <div id="message" role="status" aria-live="polite" class="status-message"></div>
+        <div class="table-wrapper" id="book-list"></div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <p>La interfaz funciona con teclado y mensajes de estado claros para mayor accesibilidad.</p>
+    </footer>
+  </div>
+
+  <noscript>
+    <div class="noscript-warning">Necesitas JavaScript para usar plenamente esta página.</div>
+  </noscript>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

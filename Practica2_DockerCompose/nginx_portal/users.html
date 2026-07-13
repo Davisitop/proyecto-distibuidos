@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usuarios</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="portal-header">
+      <p class="eyebrow">Microservicio de usuarios</p>
+      <h1>Gestión de usuarios</h1>
+      <p class="lead">Administra usuarios desde una interfaz clara, accesible y consistente con el portal principal.</p>
+    </header>
+
+    <main class="services-grid">
+      <section class="service-card">
+        <h2>Agregar usuario</h2>
+        <p>Completa los datos del nuevo usuario para registrar su perfil.</p>
+        <form class="stack">
+          <label class="sr-only" for="user-name">Nombre</label>
+          <input id="user-name" type="text" placeholder="Nombre completo">
+          <label class="sr-only" for="user-email">Correo</label>
+          <input id="user-email" type="email" placeholder="Correo electrónico">
+          <button class="service-link" type="button">Crear usuario</button>
+        </form>
+      </section>
+
+      <section class="service-card">
+        <h2>Usuarios registrados</h2>
+        <p>Consulta el listado disponible desde la API del servicio.</p>
+        <a class="service-link" href="/users">Ver API</a>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

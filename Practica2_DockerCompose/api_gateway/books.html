@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Libros</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script>
+    if (window.location.hostname === 'localhost' && window.location.port === '') {
+      window.location.replace(`http://localhost:8080${window.location.pathname}${window.location.search}${window.location.hash}`);
+    }
+  </script>
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="portal-header">
+      <p class="eyebrow">Microservicio de libros</p>
+      <h1>Catálogo de libros</h1>
+      <p class="lead">Agrega, edita, elimina y lista libros desde el gateway.</p>
+    </header>
+
+    <main class="services-grid">
+      <section class="service-card">
+        <h2>Agregar / editar libro</h2>
+        <form id="book-form" class="stack">
+          <input id="book-id" type="hidden">
+          <label class="sr-only" for="book-title">Título</label>
+          <input id="book-title" type="text" placeholder="Título del libro" required>
+          <label class="sr-only" for="book-author">Autor</label>
+          <input id="book-author" type="text" placeholder="Autor del libro" required>
+          <div class="stack">
+            <button class="service-link" type="submit">Guardar libro</button>
+            <button class="service-link" id="cancel-edit" type="button" style="display:none; background:#64748b;">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="service-card">
+        <h2>Catálogo actual</h2>
+        <div id="book-list" class="stack"></div>
+        <a class="service-link" href="/" style="margin-top:16px;">Volver al portal</a>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const bookForm = document.getElementById('book-form');
+    const bookIdInput = document.getElementById('book-id');
+    const bookTitleInput = document.getElementById('book-title');
+    const bookAuthorInput = document.getElementById('book-author');
+    const cancelButton = document.getElementById('cancel-edit');
+    const bookList = document.getElementById('book-list');
+
+    function createBookRow(book) {
+      const row = document.createElement('div');
+      row.className = 'service-card';
+
+      const title = document.createElement('strong');
+      title.textContent = `#${book.id} ${book.title} — ${book.author}`;
+
+      const actions = document.createElement('div');
+      actions.className = 'stack';
+      actions.style.marginTop = '10px';
+
+      const editButton = document.createElement('button');
+      editButton.className = 'service-link';
+      editButton.type = 'button';
+      editButton.textContent = 'Editar';
+      editButton.addEventListener('click', () => editBook(book));
+
+      const deleteButton = document.createElement('button');
+      deleteButton.className = 'service-link';
+      deleteButton.type = 'button';
+      deleteButton.textContent = 'Eliminar';
+      deleteButton.style.background = '#dc2626';
+      deleteButton.addEventListener('click', () => deleteBook(book.id));
+
+      actions.append(editButton, deleteButton);
+      row.append(title, document.createElement('br'), actions);
+      return row;
+    }
+
+    async function loadBooks() {
+      const res = await fetch('/api/books');
+      const books = await res.json();
+      bookList.innerHTML = '';
+      books.forEach(book => {
+        bookList.appendChild(createBookRow(book));
+      });
+    }
+
+    window.editBook = (book) => {
+      bookIdInput.value = book.id;
+      bookTitleInput.value = book.title;
+      bookAuthorInput.value = book.author;
+      cancelButton.style.display = 'inline-flex';
+    };
+
+    window.deleteBook = async (id) => {
+      await fetch('/api/books', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      loadBooks();
+    };
+
+    bookForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = {
+        title: bookTitleInput.value,
+        author: bookAuthorInput.value
+      };
+      if (bookIdInput.value) payload.id = bookIdInput.value;
+      const method = bookIdInput.value ? 'PUT' : 'POST';
+      await fetch('/api/books', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      bookForm.reset();
+      bookIdInput.value = '';
+      cancelButton.style.display = 'none';
+      loadBooks();
+    });
+
+    cancelButton.addEventListener('click', () => {
+      bookForm.reset();
+      bookIdInput.value = '';
+      cancelButton.style.display = 'none';
+    });
+
+    loadBooks();
+  </script>
+</body>
+</html>

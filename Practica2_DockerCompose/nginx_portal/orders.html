@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Órdenes</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="portal-header">
+      <p class="eyebrow">Microservicio de órdenes</p>
+      <h1>Gestión de órdenes</h1>
+      <p class="lead">Registra y consulta órdenes desde una experiencia uniforme con el resto del portal.</p>
+    </header>
+
+    <main class="services-grid">
+      <section class="service-card">
+        <h2>Registrar orden</h2>
+        <p>Asocia un usuario con un libro para crear una nueva orden.</p>
+        <form class="stack">
+          <label class="sr-only" for="order-user">ID de usuario</label>
+          <input id="order-user" type="number" placeholder="ID de usuario">
+          <label class="sr-only" for="order-book">ID de libro</label>
+          <input id="order-book" type="number" placeholder="ID de libro">
+          <button class="service-link" type="button">Crear orden</button>
+        </form>
+      </section>
+
+      <section class="service-card">
+        <h2>Órdenes registradas</h2>
+        <p>Consulta el listado disponible desde la API del servicio.</p>
+        <a class="service-link" href="/orders">Ver API</a>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
